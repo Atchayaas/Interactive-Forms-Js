@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 1 — Interactive Form Validation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12141c; --panel:#1b1e2a; --panel-raised:#232738; --border:#2e3348;
+    --text:#e8eaf0; --muted:#8b90a6; --teal:#4fd1c5; --teal-dim:#2c8f86;
+    --amber:#f5a623; --red:#f0576b; --mono:'JetBrains Mono', monospace; --sans:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(79,209,197,0.07), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(245,166,35,0.06), transparent 40%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); min-height:100vh; padding:28px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  a.back{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;}
+  a.back:hover{color:var(--teal);}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:0.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:18px 0 10px;}
+  .kicker::before{content:"//";color:var(--amber);}
+  h1{font-family:var(--mono);font-size:clamp(24px,4vw,32px);margin:0 0 8px;font-weight:700;letter-spacing:-0.02em;}
+  h1 span{color:var(--teal);}
+  header p{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.6;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px;}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+  .field{margin-bottom:16px;}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px;}
+  input[type=text],input[type=email],input[type=password]{
+    width:100%;background:var(--panel-raised);border:1px solid var(--border);color:var(--text);
+    padding:10px 12px;border-radius:7px;font-size:14px;font-family:var(--sans);outline:none;
+    transition:border-color .15s ease;
+  }
+  input:focus{border-color:var(--teal);}
+  input.invalid{border-color:var(--red);}
+  input.valid{border-color:var(--teal-dim);}
+  .error-msg{font-size:12px;color:var(--red);margin-top:5px;display:none;}
+  .error-msg.show{display:block;}
+  .strength-bar{height:5px;border-radius:3px;background:var(--panel-raised);overflow:hidden;margin-top:8px;}
+  .strength-fill{height:100%;width:0%;background:var(--red);transition:width .2s ease, background .2s ease;}
+  button{font-family:var(--sans);font-weight:600;font-size:14px;border:none;border-radius:7px;padding:10px 18px;cursor:pointer;transition:transform .1s ease, opacity .15s ease;}
+  button:active{transform:scale(0.97);}
+  button:disabled{opacity:0.5;cursor:not-allowed;}
+  .btn-primary{background:var(--teal);color:#0b1512;}
+  .btn-primary:hover:not(:disabled){background:#63d9ce;}
+  .success-box{display:none;background:rgba(79,209,197,0.1);border:1px solid var(--teal-dim);color:var(--teal);padding:12px 14px;border-radius:7px;font-size:13px;margin-top:16px;font-family:var(--mono);}
+  .success-box.show{display:block;}
+  .note{font-family:var(--mono);font-size:12.5px;line-height:1.7;background:var(--panel-raised);border-left:3px solid var(--amber);padding:12px 14px;border-radius:6px;color:#c9cee0;margin-top:20px;white-space:pre-wrap;}
+  .note .tag{color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; back to all projects</a>
+  <header>
+    <div class="kicker">project 1</div>
+    <h1>Interactive <span>Form</span> Validation</h1>
+    <p>A sign-up form that validates as you type — regex checks, a live password-strength meter, and a submit button that only unlocks once every field is genuinely valid.</p>
+  </header>
+
+  <div class="card">
+    <form id="signupForm" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="e.g. atchaya_dev" autocomplete="off">
+        <div class="error-msg" id="username-error">Username must be 3–16 characters, letters/numbers/underscore only.</div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="off">
+        <div class="error-msg" id="email-error">Enter a valid email address.</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="At least 8 characters" autocomplete="off">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="hint" id="strengthLabel">Strength: —</div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn" disabled>Create account</button>
+      <div class="success-box" id="formSuccess"></div>
+    </form>
+
+    <div class="note"><span class="tag">// concept notes</span>
+Every input listens for "input" events and runs a check on each keystroke.
+Regex (RegExp.test) checks the username and password patterns.
+A simple point-based scoring function drives the password strength bar.
+The submit button's `disabled` attribute is toggled based on overall form validity —
+this is how real sign-up forms stop you from submitting bad data before it ever hits a server.</div>
+  </div>
+</div>
+
+<script>
+const usernameInput = document.getElementById('username');
+const emailInput    = document.getElementById('email');
+const passwordInput = document.getElementById('password');
+const submitBtn     = document.getElementById('submitBtn');
+const strengthFill  = document.getElementById('strengthFill');
+const strengthLabel = document.getElementById('strengthLabel');
+const formSuccess   = document.getElementById('formSuccess');
+
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,16}$/;
+const EMAIL_RE    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Each validity flag is tracked here so we can decide, in one place,
+// whether the whole form is allowed to submit.
+const validity = { username: false, email: false, password: false };
+
+function setFieldState(input, errorEl, isValid, isTouched){
+  if(!isTouched) return;
+  input.classList.toggle('invalid', !isValid);
+  input.classList.toggle('valid', isValid);
+  errorEl.classList.toggle('show', !isValid);
+}
+
+function updateSubmitState(){
+  const allValid = Object.values(validity).every(Boolean);
+  submitBtn.disabled = !allValid;
+}
+
+usernameInput.addEventListener('input', () => {
+  validity.username = USERNAME_RE.test(usernameInput.value);
+  setFieldState(usernameInput, document.getElementById('username-error'), validity.username, true);
+  updateSubmitState();
+});
+
+emailInput.addEventListener('input', () => {
+  validity.email = EMAIL_RE.test(emailInput.value);
+  setFieldState(emailInput, document.getElementById('email-error'), validity.email, true);
+  updateSubmitState();
+});
+
+// Simple point-based password strength: length + variety of character types.
+function scorePassword(pw){
+  let score = 0;
+  if(pw.length >= 8) score++;
+  if(pw.length >= 12) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  return score; // 0–5
+}
+
+passwordInput.addEventListener('input', () => {
+  const pw = passwordInput.value;
+  const score = scorePassword(pw);
+  const pct = (score / 5) * 100;
+  strengthFill.style.width = pct + '%';
+
+  const levels = [
+    { max: 1, label: 'Too weak', color: 'var(--red)' },
+    { max: 2, label: 'Weak',     color: '#f0863f' },
+    { max: 3, label: 'Okay',     color: 'var(--amber)' },
+    { max: 4, label: 'Good',     color: '#a3d94f' },
+    { max: 5, label: 'Strong',   color: 'var(--teal)' },
+  ];
+  const level = levels.find(l => score <= l.max) || levels[levels.length - 1];
+  strengthFill.style.background = level.color;
+  strengthLabel.textContent = pw ? `Strength: ${level.label}` : 'Strength: —';
+
+  validity.password = pw.length >= 8;
+  updateSubmitState();
+});
+
+document.getElementById('signupForm').addEventListener('submit', (e) => {
+  e.preventDefault(); // stop the browser's default full-page reload/submit
+  formSuccess.textContent = `Account "ready" for ${usernameInput.value} — form data validated entirely client-side.`;
+  formSuccess.classList.add('show');
+});
+</script>
+</body>
+</html>
